@@ -1,0 +1,196 @@
+const { chromium, webkit } = require("playwright"),
+  http = require("http"),
+  fs = require("fs"),
+  assert = require("node:assert/strict");
+const server = http.createServer((req, res) => {
+  const f = req.url.split("/").pop() || "index.html";
+  if (
+    !/^(index.html|app.js|sw.js|style.css|manifest.webmanifest|icon-(192|512).png)$/.test(
+      f,
+    )
+  ) {
+    res.writeHead(404);
+    return res.end();
+  }
+  res.setHeader(
+    "Content-Type",
+    {
+      js: "application/javascript",
+      html: "text/html",
+      webmanifest: "application/manifest+json",
+      css: "text/css",
+      png: "image/png",
+    }[f.split(".").pop()] + "; charset=utf-8",
+  );
+  res.end(fs.readFileSync(f));
+});
+async function test(engine) {
+  const chrome = engine === chromium;
+  const browser = await engine.launch(
+    chrome
+      ? {
+          args: [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+            "--mute-audio",
+          ],
+        }
+      : {},
+  );
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 414, height: 896 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const p = await context.newPage(),
+      errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.setDefaultTimeout(6500);
+    const click = (s) => p.locator(s).click(),
+      read = (s) => p.locator(s).textContent(),
+      nav = (id) => click("nav [data-go=" + id + "]"),
+      wait = (t) => p.waitForTimeout(t);
+    await p.goto(
+      process.argv[2] ||
+        "http://127.0.0.1:" + server.address().port + "/J206-Lab-PWA/",
+    );
+    console.log(engine.name(), browser.version(), await p.title());
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await p.reload();
+    await context.setOffline(false);
+    for (const page of ["home", "audio", "tests", "mic", "settings", "home"]) {
+      await nav(page);
+      assert.equal(await p.locator(".page.active").getAttribute("id"), page);
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        page,
+      );
+      if (!chrome) await p.screenshot({ path: ".qa/" + page + ".png" });
+    }
+    await click("#timer");
+    await wait(1200);
+    await click("#timer");
+    await p.reload();
+    assert.equal(await read("#timer"), "Retomar");
+    assert.notEqual(await read("#clock"), "00:00:00");
+    await click("#timer");
+    await click("#resetTimer");
+    assert.equal(await read("#clock"), "00:00:00");
+    console.log("offline, layout, timer OK");
+    await click(".tile[data-go=audio]");
+    await p.locator("#file").setInputFiles(".qa/test.wav");
+    await p.waitForFunction(
+      () => document.querySelector("#music").readyState > 0,
+    );
+    await p.evaluate(() => document.querySelector("#music").play());
+    await wait(250);
+    assert(
+      await p.evaluate(() => document.querySelector("#music").currentTime > 0),
+    );
+    for (const preset of ["bass", "voice", "treble", "flat"]) {
+      await click("[data-preset=" + preset + "]");
+      assert(
+        await p.evaluate(
+          (key) => filters.every((f, i) => f.gain.value === presets[key][i]),
+          preset,
+        ),
+      );
+    }
+    for (const band of await p.locator("#eq input").all())
+      await band.press("ArrowUp");
+    await click("#flat");
+    assert(await p.evaluate(() => filters.every((f) => f.gain.value === 0)));
+    console.log("playback, EQ OK");
+    await nav("home");
+    await click(".tile:not(#latencyLink)[data-go=tests]");
+    for (const x of ["left", "right", "both", "80", "1000", "6000"]) {
+      await click(isNaN(x) ? "[data-tone=" + x + "]" : '[data-hz="' + x + '"]');
+      await p.waitForFunction(() => oscNodes.length > 0);
+      assert.equal(
+        await p.evaluate(() => oscNodes.at(-1).frequency.value),
+        Number(x) || 440,
+      );
+      await click("#stopTone");
+    }
+    await nav("home");
+    await click("#latencyLink");
+    await click("#latency");
+    await click("#cancelLatency");
+    await p.evaluate(() => {
+      window.pulses = 0;
+      new MutationObserver(() => {
+        if (document.querySelector("#flash").classList.contains("on")) pulses++;
+      }).observe(document.querySelector("#flash"), { attributes: true });
+    });
+    await click("#latency");
+    await p.waitForFunction(() => !document.querySelector("#latency").disabled);
+    assert.equal(await p.evaluate(() => pulses), 5);
+    console.log("tones, pulses OK");
+    await nav("home");
+    await click(".tile[data-go=mic]");
+    if (chrome) {
+      await click("#record");
+      await p.waitForFunction(
+        () => !document.querySelector("#stopRecord").disabled,
+      );
+      await wait(1500);
+      await click("#stopRecord");
+      await p.waitForFunction(
+        () => !document.querySelector("#clarity").disabled,
+      );
+      await click("#clarity");
+      assert.equal(await p.evaluate(() => clarityFilter.gain.value), 4);
+      await p.evaluate(() => document.querySelector("#recorded").play());
+      await wait(250);
+      assert(
+        await p.evaluate(
+          () => document.querySelector("#recorded").currentTime > 0,
+        ),
+      );
+      await click("#original");
+      await click("#erase");
+      assert(await p.evaluate(() => !recordURL && !stream));
+      console.log("test microphone OK");
+    } else
+      console.log(
+        "WebKit mic APIs",
+        await p.evaluate(() => [
+          !!navigator.mediaDevices?.getUserMedia,
+          !!window.MediaRecorder,
+        ]),
+      );
+    await p.evaluate(() =>
+      Object.defineProperty(
+        navigator.mediaDevices ?? navigator,
+        "getUserMedia",
+        {
+          value: () =>
+            Promise.reject(new DOMException("Denied", "NotAllowedError")),
+        },
+      ),
+    );
+    await click("#record");
+    await p.waitForFunction(() =>
+      document
+        .querySelector("#micStatus")
+        .textContent.includes("Não foi possível"),
+    );
+    assert.deepEqual(errors, []);
+    console.log("denial OK");
+  } finally {
+    await browser.close();
+  }
+}
+server.listen(0, "127.0.0.1", async () => {
+  const results = await Promise.allSettled([test(webkit)]);
+  for (const x of results)
+    if (x.status === "rejected") {
+      console.error(x.reason);
+      process.exitCode = 1;
+    }
+  server.close();
+});

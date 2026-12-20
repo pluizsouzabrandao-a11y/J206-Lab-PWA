@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101417" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="J206 Lab" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <title>J206 Lab</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mark">J<span>206</span></div>
+        <div class="version">LAB / WEB</div>
+      </header>
+      <section class="page active" id="home">
+        <div class="intro">
+          <div class="eyebrow">SEU FONE</div>
+          <h1>Bettdow J206</h1>
+          <p>Central de áudio pessoal</p>
+        </div>
+        <div class="card hero">
+          <div class="device-art" aria-hidden="true">
+            <div class="bud left"><i></i></div>
+            <div class="bud right"><i></i></div>
+            <div class="case"><span></span></div>
+          </div>
+          <div class="device-footer">
+            <strong>Perfil J206</strong
+            ><span class="tag">Bluetooth gerenciado pelo iOS</span>
+          </div>
+        </div>
+        <div class="card battery">
+          <div>
+            <div class="eyebrow">CRONÔMETRO MANUAL</div>
+            <div class="clock" id="clock">00:00:00</div>
+            <p>Tempo desde o início da sessão.</p>
+          </div>
+          <div class="buttons">
+            <button id="timer">Iniciar</button
+            ><button class="secondary" id="resetTimer">Zerar</button>
+          </div>
+        </div>
+        <div class="notice">
+          <span class="notice-icon">i</span>
+          <div>
+            <strong>Bateria do fone</strong>
+            <p>
+              O Safari não consegue ler a carga Bluetooth. Consulte o widget
+              Baterias do iPhone.
+            </p>
+          </div>
+        </div>
+        <h2>Ferramentas</h2>
+        <div class="tools">
+          <button class="tile" data-go="audio">
+            <b>♪</b><strong>Equalizador</strong
+            ><span>Ajuste seu áudio</span></button
+          ><button class="tile" data-go="tests">
+            <b>◉</b><strong>Testes estéreo</strong
+            ><span>Verifique os canais</span></button
+          ><button class="tile" data-go="mic">
+            <b>◍</b><strong>Microfone</strong
+            ><span>Grave e compare</span></button
+          ><button class="tile" data-go="tests" id="latencyLink">
+            <b>◴</b><strong>Latência</strong><span>Teste audiovisual</span>
+          </button>
+        </div>
+      </section>
+      <section class="page" id="audio">
+        <div class="intro">
+          <div class="eyebrow">REPRODUÇÃO LOCAL</div>
+          <h1>Equalizador</h1>
+          <p>Ajuste o som de arquivos reproduzidos aqui.</p>
+        </div>
+        <div class="card">
+          <label class="upload" for="file"
+            >Escolher música ou áudio<input
+              id="file"
+              type="file"
+              accept="audio/*"
+          /></label>
+          <p id="fileName" aria-live="polite">Nenhum arquivo selecionado</p>
+          <audio id="music" controls preload="metadata"></audio>
+        </div>
+        <div class="card">
+          <div class="row">
+            <h2>7 bandas</h2>
+            <button class="small secondary" id="flat">Zerar</button>
+          </div>
+          <div id="eq" class="eq"></div>
+          <div class="presets">
+            <button class="secondary preset" data-preset="flat">Normal</button
+            ><button class="secondary preset" data-preset="bass">Graves</button
+            ><button class="secondary preset" data-preset="voice">
+              Voz clara</button
+            ><button class="secondary preset" data-preset="treble">
+              Agudos
+            </button>
+          </div>
+          <p class="muted">
+            Não modifica o áudio do WhatsApp, TikTok ou outros apps.
+          </p>
+        </div>
+      </section>
+      <section class="page" id="tests">
+        <div class="intro">
+          <div class="eyebrow">DIAGNÓSTICO</div>
+          <h1>Testes de áudio</h1>
+          <p>Conecte o J206 nos Ajustes antes de iniciar.</p>
+        </div>
+        <div class="card">
+          <h2>Estéreo</h2>
+          <p>Comece com o volume do iPhone baixo.</p>
+          <div class="channels">
+            <button data-tone="left"><span>L</span>Esquerdo</button
+            ><button data-tone="right"><span>R</span>Direito</button
+            ><button data-tone="both"><span>L + R</span>Ambos</button>
+          </div>
+          <button class="secondary full" id="stopTone">Parar som</button>
+          <p class="status" id="toneStatus" aria-live="polite">
+            Pronto para testar.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Frequências</h2>
+          <p>Ouça sinais curtos em diferentes faixas.</p>
+          <div class="presets">
+            <button class="secondary freq" data-hz="80">80 Hz · Graves</button
+            ><button class="secondary freq" data-hz="1000">
+              1 kHz · Médios</button
+            ><button class="secondary freq" data-hz="6000">
+              6 kHz · Agudos
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Atraso audiovisual</h2>
+          <p>
+            Observe se o som acontece junto com o flash. Este teste é
+            perceptivo, não mede milissegundos.
+          </p>
+          <div id="flash" class="flash">◎</div>
+          <button class="full" id="latency">Iniciar teste (5 pulsos)</button
+          ><button id="cancelLatency" class="secondary full" hidden>
+            Interromper pulsos
+          </button>
+          <p class="status" id="latencyStatus" aria-live="polite">
+            Aguardando.
+          </p>
+        </div>
+      </section>
+      <section class="page" id="mic">
+        <div class="intro">
+          <div class="eyebrow">CAPTURA LOCAL</div>
+          <h1>Microfone</h1>
+          <p>Grave até 60 segundos. Uma nova gravação substitui a anterior.</p>
+        </div>
+        <div class="card">
+          <div class="row">
+            <span id="micState" class="tag">Pronto</span
+            ><strong id="recordTime">00:00</strong>
+          </div>
+          <canvas
+            id="wave"
+            width="600"
+            height="190"
+            aria-label="Visualização da onda sonora"
+          ></canvas
+          ><button class="full" id="record">● Iniciar gravação</button
+          ><button class="secondary full" id="stopRecord" disabled>
+            Parar gravação
+          </button>
+          <p id="micStatus" class="status" aria-live="polite">
+            A entrada é escolhida pelo iOS.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Ouvir gravação</h2>
+          <audio id="recorded" controls></audio>
+          <div class="presets">
+            <button class="secondary" id="original" disabled>Original</button
+            ><button class="secondary" id="clarity" disabled>
+              Mais clareza</button
+            ><button class="secondary" id="erase" disabled>Apagar</button>
+          </div>
+          <p class="muted">
+            O filtro só altera a reprodução desta gravação. Nada é enviado para
+            um servidor.
+          </p>
+        </div>
+        <div class="notice">
+          <span class="notice-icon">i</span>
+          <div>
+            <strong>Compare com e sem o J206</strong>
+            <p>
+              Faça uma gravação com o fone conectado e outra sem ele. O
+              navegador não pode forçar o microfone do iPhone enquanto usa o
+              fone.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="settings">
+        <div class="intro">
+          <div class="eyebrow">J206 LAB</div>
+          <h1>Ajustes</h1>
+          <p>Versão web pessoal.</p>
+        </div>
+        <div class="card">
+          <h2>Adicionar ao iPhone</h2>
+          <ol>
+            <li>Abra este endereço no Safari.</li>
+            <li>Toque em Compartilhar.</li>
+            <li>Escolha Adicionar à Tela de Início e confirme.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>Limitações</h2>
+          <p>
+            Este app não lê bateria real, não identifica qual fone está
+            conectado e não acessa comandos Bluetooth. Todos os testes usam a
+            rota de áudio escolhida pelo iOS.
+          </p>
+          <p>
+            As gravações são temporárias e mantidas apenas na sessão atual. O
+            cronômetro é salvo neste dispositivo quando o armazenamento está
+            disponível.
+          </p>
+        </div>
+      </section>
+    </main>
+    <nav aria-label="Navegação">
+      <button data-go="home" class="selected" aria-current="page">
+        <span>⌂</span>Início</button
+      ><button data-go="audio"><span>≋</span>Áudio</button
+      ><button data-go="tests"><span>◉</span>Testes</button
+      ><button data-go="mic"><span>◍</span>Mic</button
+      ><button data-go="settings"><span>⚙</span>Ajustes</button>
+    </nav>
+    <script src="app.js"></script>
+  </body>
+</html>

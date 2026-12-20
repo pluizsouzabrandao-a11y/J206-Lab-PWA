@@ -1,0 +1,18 @@
+name: Testes WebKit
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright@1.53.2
+          npx playwright install webkit
+          mkdir -p .qa
+          python3 -c "import wave; w=wave.open('.qa/test.wav','wb');w.setparams((1,2,44100,0,'NONE','NONE'));w.writeframes(bytes(441000));w.close()"
+          node .github/test.cjs
