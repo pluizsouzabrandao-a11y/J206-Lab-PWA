@@ -182,6 +182,8 @@ async function test(engine) {
           !!window.MediaRecorder,
         ]),
       );
+    await p.reload();
+    await nav("mic");
     await p.evaluate(() =>
       Object.defineProperty(
         navigator.mediaDevices ?? navigator,
@@ -213,3 +215,4 @@ server.listen(0, "127.0.0.1", async () => {
     }
   server.close();
 });
+
