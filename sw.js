@@ -1,16 +1,25 @@
 const prefix = "j206-pwa-" + self.registration.scope + "-";
-const version = prefix + "1";
+const version = prefix + "2";
 const assets = [
   "./",
   "index.html",
   "app.js",
+  "earbuds.png",
   "style.css",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",
 ].map((path) => new URL(path, self.registration.scope).href);
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll(assets))),
+  event.waitUntil(
+    caches
+      .open(version)
+      .then((cache) =>
+        cache.addAll(
+          assets.map((url) => new Request(url, { cache: "reload" })),
+        ),
+      ),
+  ),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(

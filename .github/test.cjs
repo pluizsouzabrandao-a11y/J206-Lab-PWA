@@ -7,7 +7,7 @@ const server = http.createServer((req, res) => {
   if (offline) return req.socket.destroy();
   const f = req.url.split("/").pop() || "index.html";
   if (
-    !/^(index.html|app.js|sw.js|style.css|manifest.webmanifest|icon-(192|512).png)$/.test(
+    !/^(index.html|app.js|sw.js|style.css|manifest.webmanifest|earbuds.png|icon-(192|512).png)$/.test(
       f,
     )
   ) {
@@ -66,6 +66,7 @@ async function test(engine) {
     );
     console.log(engine.name(), browser.version(), await p.title());
     await until(() => navigator.serviceWorker.controller);
+    await until(() => document.querySelector(".hero img").naturalWidth > 0);
     offline = true;
     if (process.argv[2]) await context.setOffline(true);
     await p.reload();
@@ -86,7 +87,7 @@ async function test(engine) {
     await wait(1200);
     await click("#timer");
     await p.reload();
-    assert.equal(await read("#timer"), "Retomar");
+    assert.equal(await read("#timer span"), "Retomar");
     assert.notEqual(await read("#clock"), "00:00:00");
     await click("#timer");
     await click("#resetTimer");
@@ -95,7 +96,7 @@ async function test(engine) {
     await click(".tile[data-go=audio]");
     await p.locator("#file").setInputFiles(".qa/test.wav");
     await until(() => document.querySelector("#music").readyState > 0);
-    await p.evaluate(() => document.querySelector("#music").play());
+    await click("#playMusic");
     await wait(250);
     assert(
       await p.evaluate(() => document.querySelector("#music").currentTime > 0),
@@ -185,14 +186,20 @@ async function test(engine) {
     await p.evaluate(() => {
       Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
         configurable: true,
-        value: async () => { throw new DOMException("Denied", "NotAllowedError"); }
+        value: async () => {
+          throw new DOMException("Denied", "NotAllowedError");
+        },
       });
     });
     await click("#record");
     await wait(600);
-    console.log("permission test",await read("#micStatus"),errors);
+    console.log("permission test", await read("#micStatus"), errors);
     assert.match(await read("#micStatus"), /Denied/);
-    assert(await p.evaluate(()=>!stream && !document.querySelector("#record").disabled));
+    assert(
+      await p.evaluate(
+        () => !stream && !document.querySelector("#record").disabled,
+      ),
+    );
     assert.deepEqual(errors, []);
     console.log("denial OK");
   } finally {
@@ -200,7 +207,9 @@ async function test(engine) {
   }
 }
 server.listen(0, "127.0.0.1", async () => {
-  const results = await Promise.allSettled([test(webkit)]);
+  const results = await Promise.allSettled([
+    test(process.env.J206_BROWSER === "chromium" ? chromium : webkit),
+  ]);
   for (const x of results)
     if (x.status === "rejected") {
       console.error(x.reason);
@@ -208,5 +217,3 @@ server.listen(0, "127.0.0.1", async () => {
     }
   server.close();
 });
-
-

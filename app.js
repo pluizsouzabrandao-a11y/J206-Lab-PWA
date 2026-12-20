@@ -84,7 +84,8 @@ function saveTimer() {
 }
 function tick() {
   $("clock").textContent = format(timerElapsed());
-  $("timer").textContent = timerState.start
+  $("timer").classList.toggle("playing", !!timerState.start);
+  $("timer").querySelector("span").textContent = timerState.start
     ? "Pausar"
     : timerState.elapsed
       ? "Retomar"
@@ -129,10 +130,20 @@ const bands = freqs.map((hz, i) => {
     values[i] = Number(input.value);
     out.textContent = (values[i] > 0 ? "+" : "") + values[i];
     if (filters[i]) filters[i].gain.value = values[i];
+    updatePresets();
   };
   $("eq").append(label);
   return input;
 });
+function updatePresets() {
+  document.querySelectorAll("[data-preset]").forEach((b) =>
+    b.setAttribute(
+      "aria-pressed",
+      presets[b.dataset.preset].every((v, i) => values[i] === v),
+    ),
+  );
+}
+updatePresets();
 function preset(key) {
   presets[key].forEach((v, i) => {
     bands[i].value = v;
@@ -184,7 +195,13 @@ $("music").addEventListener(
     (window.AudioContext || window.webkitAudioContext) &&
     setupMusic().catch((e) => ($("fileName").textContent = e.message)),
 );
+function highlightTone(button) {
+  document
+    .querySelectorAll("[data-tone],[data-hz]")
+    .forEach((b) => b.setAttribute("aria-pressed", b === button));
+}
 function stopTones() {
+  highlightTone(null);
   toneId++;
   $("cancelLatency").hidden = true;
   for (const n of oscNodes) {
@@ -196,8 +213,8 @@ function stopTones() {
   latencyTimers.forEach(clearTimeout);
   latencyTimers = [];
   $("flash").classList.remove("on");
-  $("toneStatus").textContent = "Pronto para testar.";
-  $("latencyStatus").textContent = "Aguardando.";
+  $("toneStatus").textContent = "";
+  $("latencyStatus").textContent = "";
   $("latency").disabled = false;
 }
 function beep(c, hz, channel, duration = 0.45) {
@@ -222,13 +239,15 @@ function beep(c, hz, channel, duration = 0.45) {
   o.start(t);
   o.stop(t + duration + 0.01);
 }
-async function tone(channel, hz = 440) {
+async function tone(button, channel, hz = 440) {
   stopTones();
   const id = toneId;
   try {
     const c = await audioContext();
     if (id !== toneId || page !== "tests" || document.hidden) return;
     beep(c, hz, channel, 1);
+    highlightTone(button);
+    latencyTimers.push(setTimeout(() => highlightTone(null), 1000));
     $("toneStatus").textContent =
       "Reproduzindo " +
       (channel === "left"
@@ -248,10 +267,10 @@ async function tone(channel, hz = 440) {
 }
 document
   .querySelectorAll("[data-tone]")
-  .forEach((b) => (b.onclick = () => tone(b.dataset.tone)));
+  .forEach((b) => (b.onclick = () => tone(b, b.dataset.tone)));
 document
   .querySelectorAll("[data-hz]")
-  .forEach((b) => (b.onclick = () => tone("both", Number(b.dataset.hz))));
+  .forEach((b) => (b.onclick = () => tone(b, "both", Number(b.dataset.hz))));
 $("stopTone").onclick = stopTones;
 $("latency").onclick = async () => {
   stopTones();
@@ -385,6 +404,7 @@ async function startRecording() {
         (id) => ($(id).disabled = false),
       );
       if (clarityFilter) clarityFilter.gain.value = 0;
+      showFilter(false);
       $("micStatus").textContent = "Gravação pronta para ouvir.";
     };
     recorder.start();
@@ -437,6 +457,7 @@ async function voiceFilter(enabled) {
       recSource.connect(low).connect(clarityFilter).connect(c.destination);
     }
     clarityFilter.gain.value = enabled ? 4 : 0;
+    showFilter(enabled);
     $("micStatus").textContent = enabled
       ? "Filtro de clareza ativado nesta reprodução."
       : "Reprodução original.";
@@ -455,6 +476,7 @@ $("erase").onclick = () => {
   $("recorded").load();
   if (recordURL) URL.revokeObjectURL(recordURL);
   recordURL = null;
+  showFilter(null);
   ["original", "clarity", "erase"].forEach((id) => ($(id).disabled = true));
   $("recordTime").textContent = "00:00";
   $("micStatus").textContent = "Gravação apagada.";
@@ -477,3 +499,53 @@ if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")
     .catch(() => console.warn("Modo offline indisponível."));
+
+function showFilter(enabled) {
+  $("clarity").setAttribute("aria-pressed", enabled === true);
+  $("original").setAttribute("aria-pressed", enabled === false);
+}
+const music = $("music"),
+  seek = $("seek"),
+  play = $("playMusic");
+function updatePlayer() {
+  const ready =
+    Number.isFinite(music.duration) && music.duration > 0 && !music.error;
+  for (const button of document.querySelectorAll(".transport button"))
+    button.disabled = !ready;
+  seek.disabled = !ready;
+  seek.max = ready ? music.duration : 1;
+  seek.value = ready ? music.currentTime : 0;
+  seek.setAttribute("aria-valuetext", format(1000 * Number(seek.value), false));
+  play.classList.toggle("playing", !music.paused);
+  play.setAttribute("aria-label", music.paused ? "Reproduzir" : "Pausar");
+}
+for (const event of [
+  "timeupdate",
+  "loadedmetadata",
+  "durationchange",
+  "play",
+  "pause",
+  "ended",
+  "emptied",
+  "error",
+])
+  music.addEventListener(event, updatePlayer);
+seek.oninput = () => (music.currentTime = Number(seek.value));
+play.onclick = async () => {
+  if (!music.paused) return music.pause();
+  try {
+    await music.play();
+  } catch {
+    $("fileName").textContent = "Não foi possível reproduzir este arquivo.";
+  }
+};
+$("restart").onclick = () => (music.currentTime = 0);
+$("prev").onclick = () =>
+  (music.currentTime = Math.max(0, music.currentTime - 10));
+$("next").onclick = () =>
+  (music.currentTime = Math.min(music.duration, music.currentTime + 10));
+$("repeat").onclick = () => {
+  music.loop = !music.loop;
+  $("repeat").setAttribute("aria-pressed", music.loop);
+};
+updatePlayer();

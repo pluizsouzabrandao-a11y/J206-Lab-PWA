@@ -10,7 +10,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#101417" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -21,237 +21,393 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="style.css" />
     <title>J206 Lab</title>
+    <link rel="icon" href="icon-192.png" />
   </head>
   <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      class="sprite"
+      aria-hidden="true"
+    >
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <path d="M2 11v2M7 8v8M12 3v18M17 8v8M22 11v2" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7h.01" />
+      </symbol>
+      <symbol id="i-watch" viewBox="0 0 24 24">
+        <path
+          d="M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 1h4M12 1v4M19 7l2-2M12 14l1-5"
+        />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M4 4v5h5M4.5 9A8.5 8.5 0 1 1 4 15" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path
+          d="M7 4.8Q7 3 8.6 4L20 11Q21.5 12 20 13L8.6 20Q7 21 7 19Z"
+          fill="currentColor"
+          stroke-width="1"
+        />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path
+          d="M6 4h4v16H6zM14 4h4v16h-4z"
+          fill="currentColor"
+          stroke-width="1"
+        />
+      </symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24">
+        <path d="M5 5h14v14H5z" fill="currentColor" stroke-width="1" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path
+          d="M4 2v5m0 4v11M12 2v11m0 4v5M20 2v6m0 4v10M2 7h4v4H2zM10 13h4v4h-4zM18 8h4v4h-4z"
+        />
+      </symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24">
+        <path
+          d="M2 16v-4a10 10 0 0 1 20 0v4M2 14q0-2 2-2h1q2 0 2 2v6q0 2-2 2H4q-2 0-2-2zM22 14q0-2-2-2h-1q-2 0-2 2v6q0 2 2 2h1q2 0 2-2z"
+        />
+      </symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24">
+        <path
+          d="M8 6a4 4 0 1 1 8 0v6a4 4 0 0 1-8 0zM4 11v1a8 7 0 0 0 16 0v-1M12 19v3m-4 0h8"
+        />
+      </symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M2 11 12 2l10 9h-2v10h-5v-7H9v7H4V11Z" />
+      </symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24">
+        <path d="M8 2h8M9 2v8L3 20q-1 2 2 2h14q3 0 2-2L15 10V2M7 14h10" />
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <path
+          d="M10 2h4l.7 2.6 2 .9 2.4-1.2 2.6 3.3-1.8 2.2.3 2.3 2 1.5-1.3 4-2.9-.1-1.7 1.4-.4 2.8H8.3L8 19l-2-1.5-2.9.1-1.3-4 2-1.5.3-2.3L2.3 7.6l2.6-3.3 2.4 1.2 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+        />
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <path
+          d="M9 17V5l12-3v13M9 9l12-3M9 17a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M21 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0"
+        />
+      </symbol>
+      <symbol id="i-screen" viewBox="0 0 24 24">
+        <path d="M2 4h20v14H2zM7 22h10" />
+      </symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24">
+        <path
+          d="M16 2l4 4-4 4M20 6H7a4 4 0 0 0-4 4v2M8 22l-4-4 4-4M4 18h13a4 4 0 0 0 4-4v-2"
+        />
+      </symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24">
+        <path
+          d="M3 5l10 7-10 7zM14 5l8 7-8 7z"
+          fill="currentColor"
+          stroke-width="1"
+        />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path d="M12 15V2M7 7l5-5 5 5M6 10H3v12h18V10h-3" />
+      </symbol>
+    </svg>
     <main>
-      <header>
-        <div class="mark">J<span>206</span></div>
-        <div class="version">LAB / WEB</div>
-      </header>
       <section class="page active" id="home">
-        <div class="intro">
-          <div class="eyebrow">SEU FONE</div>
+        <header>
+          <svg class="icon" aria-hidden="true"><use href="#i-logo" /></svg>J206
+          Lab<button aria-label="Informações e ajustes" data-go="settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+          </button>
+        </header>
+        <div class="hero">
+          <img
+            src="earbuds.png"
+            width="1636"
+            height="962"
+            alt=""
+            fetchpriority="high"
+          />
           <h1>Bettdow J206</h1>
-          <p>Central de áudio pessoal</p>
+          <p>Áudio gerenciado pelo iOS</p>
         </div>
-        <div class="card hero">
-          <div class="device-art" aria-hidden="true">
-            <div class="bud left"><i></i></div>
-            <div class="bud right"><i></i></div>
-            <div class="case"><span></span></div>
-          </div>
-          <div class="device-footer">
-            <strong>Perfil J206</strong
-            ><span class="tag">Bluetooth gerenciado pelo iOS</span>
-          </div>
-        </div>
-        <div class="card battery">
+        <div class="card timer">
+          <svg class="icon" aria-hidden="true"><use href="#i-watch" /></svg>
           <div>
-            <div class="eyebrow">CRONÔMETRO MANUAL</div>
-            <div class="clock" id="clock">00:00:00</div>
-            <p>Tempo desde o início da sessão.</p>
+            Cronômetro
+            <div id="clock" role="timer">00:00:00</div>
           </div>
-          <div class="buttons">
-            <button id="timer">Iniciar</button
-            ><button class="secondary" id="resetTimer">Zerar</button>
-          </div>
-        </div>
-        <div class="notice">
-          <span class="notice-icon">i</span>
-          <div>
-            <strong>Bateria do fone</strong>
-            <p>
-              O Safari não consegue ler a carga Bluetooth. Consulte o widget
-              Baterias do iPhone.
-            </p>
-          </div>
+          <button id="resetTimer" aria-label="Zerar cronômetro">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-reset" />
+            </svg></button
+          ><button id="timer" class="primary">
+            <span class="sr">Iniciar</span
+            ><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
+            ><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
+          </button>
         </div>
         <h2>Ferramentas</h2>
-        <div class="tools">
+        <div class="card tools">
           <button class="tile" data-go="audio">
-            <b>♪</b><strong>Equalizador</strong
-            ><span>Ajuste seu áudio</span></button
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg
+            ><span
+              >Equalizador<svg class="icon" aria-hidden="true">
+                <use href="#i-next" /></svg
+            ></span></button
           ><button class="tile" data-go="tests">
-            <b>◉</b><strong>Testes estéreo</strong
-            ><span>Verifique os canais</span></button
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-headphones" /></svg
+            ><span
+              >Testes estéreo<svg class="icon" aria-hidden="true">
+                <use href="#i-next" /></svg
+            ></span></button
           ><button class="tile" data-go="mic">
-            <b>◍</b><strong>Microfone</strong
-            ><span>Grave e compare</span></button
+            <svg class="icon" aria-hidden="true"><use href="#i-mic" /></svg
+            ><span
+              >Microfone<svg class="icon" aria-hidden="true">
+                <use href="#i-next" /></svg
+            ></span></button
           ><button class="tile" data-go="tests" id="latencyLink">
-            <b>◴</b><strong>Latência</strong><span>Teste audiovisual</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-watch" /></svg
+            ><span
+              >Latência<svg class="icon" aria-hidden="true">
+                <use href="#i-next" /></svg
+            ></span>
           </button>
         </div>
       </section>
       <section class="page" id="audio">
-        <div class="intro">
-          <div class="eyebrow">REPRODUÇÃO LOCAL</div>
-          <h1>Equalizador</h1>
-          <p>Ajuste o som de arquivos reproduzidos aqui.</p>
-        </div>
-        <div class="card">
-          <label class="upload" for="file"
-            >Escolher música ou áudio<input
-              id="file"
-              type="file"
-              accept="audio/*"
-          /></label>
-          <p id="fileName" aria-live="polite">Nenhum arquivo selecionado</p>
-          <audio id="music" controls preload="metadata"></audio>
-        </div>
-        <div class="card">
-          <div class="row">
-            <h2>7 bandas</h2>
-            <button class="small secondary" id="flat">Zerar</button>
+        <button class="back" aria-label="Voltar ao início" data-go="home">
+          <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>
+        </button>
+        <h1>Equalizador</h1>
+        <label class="card upload"
+          ><svg class="icon" aria-hidden="true"><use href="#i-note" /></svg
+          >Escolher música<svg class="icon" aria-hidden="true">
+            <use href="#i-next" /></svg
+          ><input class="sr" id="file" type="file" accept="audio/*"
+        /></label>
+        <div class="card player">
+          <div class="track">
+            <svg class="icon" aria-hidden="true"><use href="#i-note" /></svg
+            ><span id="fileName" aria-live="polite"
+              >Nenhuma música selecionada</span
+            >
           </div>
-          <div id="eq" class="eq"></div>
-          <div class="presets">
-            <button class="secondary preset" data-preset="flat">Normal</button
-            ><button class="secondary preset" data-preset="bass">Graves</button
-            ><button class="secondary preset" data-preset="voice">
-              Voz clara</button
-            ><button class="secondary preset" data-preset="treble">
-              Agudos
+          <audio id="music" preload="metadata"></audio>
+          <input
+            id="seek"
+            type="range"
+            min="0"
+            max="1"
+            value="0"
+            step="0.1"
+            aria-label="Posição na música"
+            disabled
+          />
+          <div class="transport">
+            <button id="restart" aria-label="Voltar ao início da música">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-reset" />
+              </svg></button
+            ><button id="prev" aria-label="Voltar 10 segundos">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-skip" />
+              </svg></button
+            ><button class="primary" id="playMusic" aria-label="Reproduzir">
+              <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
+              ><svg class="icon" aria-hidden="true">
+                <use href="#i-pause" />
+              </svg></button
+            ><button id="next" aria-label="Avançar 10 segundos">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-skip" />
+              </svg></button
+            ><button
+              id="repeat"
+              aria-label="Repetir música"
+              aria-pressed="false"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-repeat" />
+              </svg>
             </button>
           </div>
-          <p class="muted">
-            Não modifica o áudio do WhatsApp, TikTok ou outros apps.
-          </p>
         </div>
+        <div class="card eq" id="eq"></div>
+        <div class="row">
+          <h2>Predefinições</h2>
+          <button id="flat">Zerar</button>
+        </div>
+        <div class="presets">
+          <button data-preset="flat">Normal</button
+          ><button data-preset="bass">Graves</button
+          ><button data-preset="voice">Voz clara</button
+          ><button data-preset="treble">Agudos</button>
+        </div>
+        <p>Os ajustes valem apenas para o áudio reproduzido aqui.</p>
       </section>
       <section class="page" id="tests">
-        <div class="intro">
-          <div class="eyebrow">DIAGNÓSTICO</div>
-          <h1>Testes de áudio</h1>
-          <p>Conecte o J206 nos Ajustes antes de iniciar.</p>
-        </div>
+        <button class="back" aria-label="Voltar ao início" data-go="home">
+          <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>
+        </button>
+        <h1>Testes de áudio</h1>
         <div class="card">
-          <h2>Estéreo</h2>
-          <p>Comece com o volume do iPhone baixo.</p>
-          <div class="channels">
-            <button data-tone="left"><span>L</span>Esquerdo</button
-            ><button data-tone="right"><span>R</span>Direito</button
-            ><button data-tone="both"><span>L + R</span>Ambos</button>
+          <h2>
+            <svg class="icon blue" aria-hidden="true">
+              <use href="#i-headphones" /></svg
+            >Estéreo
+          </h2>
+          <p>Use o J206 com o volume baixo.</p>
+          <div class="segments">
+            <button data-tone="left">L (Esquerdo)</button
+            ><button data-tone="right">R (Direito)</button
+            ><button data-tone="both">Ambos</button>
           </div>
-          <button class="secondary full" id="stopTone">Parar som</button>
-          <p class="status" id="toneStatus" aria-live="polite">
-            Pronto para testar.
-          </p>
+          <button class="full" id="stopTone">
+            <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg
+            >Parar som
+          </button>
+          <p id="toneStatus" role="status"></p>
         </div>
         <div class="card">
-          <h2>Frequências</h2>
-          <p>Ouça sinais curtos em diferentes faixas.</p>
-          <div class="presets">
-            <button class="secondary freq" data-hz="80">80 Hz · Graves</button
-            ><button class="secondary freq" data-hz="1000">
-              1 kHz · Médios</button
-            ><button class="secondary freq" data-hz="6000">
-              6 kHz · Agudos
-            </button>
+          <h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-logo" /></svg
+            >Frequências
+          </h2>
+          <div class="segments">
+            <button data-hz="80">80 Hz</button
+            ><button data-hz="1000">1 kHz</button
+            ><button data-hz="6000">6 kHz</button>
           </div>
         </div>
         <div class="card">
-          <h2>Atraso audiovisual</h2>
+          <h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-screen" /></svg
+            >Atraso audiovisual
+          </h2>
           <p>
-            Observe se o som acontece junto com o flash. Este teste é
-            perceptivo, não mede milissegundos.
+            Compare o som com o flash em cinco pulsos. O teste não mede
+            milissegundos.
           </p>
-          <div id="flash" class="flash">◎</div>
-          <button class="full" id="latency">Iniciar teste (5 pulsos)</button
-          ><button id="cancelLatency" class="secondary full" hidden>
+          <div id="flash" aria-hidden="true"></div>
+          <button class="primary full" id="latency">
+            <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
+            >Iniciar teste</button
+          ><button id="cancelLatency" class="full" hidden>
             Interromper pulsos
           </button>
-          <p class="status" id="latencyStatus" aria-live="polite">
-            Aguardando.
-          </p>
+          <p id="latencyStatus" role="status"></p>
         </div>
       </section>
       <section class="page" id="mic">
-        <div class="intro">
-          <div class="eyebrow">CAPTURA LOCAL</div>
-          <h1>Microfone</h1>
-          <p>Grave até 60 segundos. Uma nova gravação substitui a anterior.</p>
-        </div>
+        <button class="back" aria-label="Voltar ao início" data-go="home">
+          <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>
+        </button>
+        <h1>Microfone</h1>
         <div class="card">
           <div class="row">
-            <span id="micState" class="tag">Pronto</span
-            ><strong id="recordTime">00:00</strong>
+            <h2>
+              <svg class="icon coral" aria-hidden="true">
+                <use href="#i-mic" /></svg
+              ><span id="micState">Pronto</span>
+            </h2>
+            <strong id="recordTime">00:00</strong>
           </div>
           <canvas
             id="wave"
-            width="600"
-            height="190"
-            aria-label="Visualização da onda sonora"
-          ></canvas
-          ><button class="full" id="record">● Iniciar gravação</button
-          ><button class="secondary full" id="stopRecord" disabled>
-            Parar gravação
+            width="720"
+            height="260"
+            aria-label="Onda sonora da entrada"
+          ></canvas>
+          <button class="full primary" id="record">Iniciar gravação</button
+          ><button class="full" id="stopRecord" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg
+            >Parar gravação
           </button>
-          <p id="micStatus" class="status" aria-live="polite">
-            A entrada é escolhida pelo iOS.
-          </p>
+          <p id="micStatus" role="status">O iOS escolhe a entrada de áudio.</p>
         </div>
         <div class="card">
-          <h2>Ouvir gravação</h2>
+          <h2>
+            <svg class="icon blue" aria-hidden="true">
+              <use href="#i-headphones" /></svg
+            >Ouvir gravação
+          </h2>
           <audio id="recorded" controls></audio>
-          <div class="presets">
-            <button class="secondary" id="original" disabled>Original</button
-            ><button class="secondary" id="clarity" disabled>
-              Mais clareza</button
-            ><button class="secondary" id="erase" disabled>Apagar</button>
+          <div class="segments">
+            <button id="original" disabled>Original</button
+            ><button id="clarity" disabled>Mais clareza</button
+            ><button id="erase" disabled>Apagar</button>
           </div>
-          <p class="muted">
-            O filtro só altera a reprodução desta gravação. Nada é enviado para
-            um servidor.
-          </p>
+          <p>O filtro só afeta a reprodução. A gravação fica nesta sessão.</p>
         </div>
-        <div class="notice">
-          <span class="notice-icon">i</span>
-          <div>
-            <strong>Compare com e sem o J206</strong>
-            <p>
-              Faça uma gravação com o fone conectado e outra sem ele. O
-              navegador não pode forçar o microfone do iPhone enquanto usa o
-              fone.
-            </p>
-          </div>
-        </div>
+        <p>
+          Grave até 60 segundos com e sem o J206 para comparar. Ouça antes de
+          gravar de novo, pois a nova gravação substitui a anterior.
+        </p>
       </section>
       <section class="page" id="settings">
-        <div class="intro">
-          <div class="eyebrow">J206 LAB</div>
-          <h1>Ajustes</h1>
-          <p>Versão web pessoal.</p>
-        </div>
+        <button class="back" aria-label="Voltar ao início" data-go="home">
+          <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>
+        </button>
+        <h1>Ajustes</h1>
         <div class="card">
-          <h2>Adicionar ao iPhone</h2>
+          <h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-share" /></svg
+            >Adicionar ao iPhone
+          </h2>
           <ol>
-            <li>Abra este endereço no Safari.</li>
+            <li>Abra o J206 Lab no Safari.</li>
             <li>Toque em Compartilhar.</li>
             <li>Escolha Adicionar à Tela de Início e confirme.</li>
           </ol>
         </div>
         <div class="card">
-          <h2>Limitações</h2>
+          <h2>
+            <svg class="icon blue" aria-hidden="true">
+              <use href="#i-headphones" /></svg
+            >Áudio e bateria
+          </h2>
           <p>
-            Este app não lê bateria real, não identifica qual fone está
-            conectado e não acessa comandos Bluetooth. Todos os testes usam a
-            rota de áudio escolhida pelo iOS.
+            Selecione o J206 na Central de Controle. O Safari não identifica o
+            fone conectado, não envia comandos Bluetooth e não lê a carga do
+            fone.
           </p>
           <p>
-            As gravações são temporárias e mantidas apenas na sessão atual. O
-            cronômetro é salvo neste dispositivo quando o armazenamento está
-            disponível.
+            Consulte o widget Baterias do iPhone. O cronômetro mede apenas o
+            tempo que você marcar.
+          </p>
+        </div>
+        <div class="card">
+          <h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg
+            >Dados locais
+          </h2>
+          <p>
+            O cronômetro fica salvo neste dispositivo quando o armazenamento
+            está disponível. Músicas e gravações não são enviadas a servidores.
           </p>
         </div>
       </section>
     </main>
     <nav aria-label="Navegação">
       <button data-go="home" class="selected" aria-current="page">
-        <span>⌂</span>Início</button
-      ><button data-go="audio"><span>≋</span>Áudio</button
-      ><button data-go="tests"><span>◉</span>Testes</button
-      ><button data-go="mic"><span>◍</span>Mic</button
-      ><button data-go="settings"><span>⚙</span>Ajustes</button>
+        <svg class="icon" aria-hidden="true"><use href="#i-home" /></svg
+        >Início</button
+      ><button data-go="audio">
+        <svg class="icon" aria-hidden="true"><use href="#i-logo" /></svg
+        >Áudio</button
+      ><button data-go="tests">
+        <svg class="icon" aria-hidden="true"><use href="#i-flask" /></svg
+        >Testes</button
+      ><button data-go="mic">
+        <svg class="icon" aria-hidden="true"><use href="#i-mic" /></svg
+        >Mic</button
+      ><button data-go="settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg>Ajustes
+      </button>
     </nav>
     <script src="app.js"></script>
   </body>
