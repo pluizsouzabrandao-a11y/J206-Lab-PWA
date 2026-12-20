@@ -182,24 +182,17 @@ async function test(engine) {
           !!window.MediaRecorder,
         ]),
       );
-    await p.reload();
-    await nav("mic");
-    await p.evaluate(() =>
-      Object.defineProperty(
-        navigator.mediaDevices ?? navigator,
-        "getUserMedia",
-        {
-          value: () =>
-            Promise.reject(new DOMException("Denied", "NotAllowedError")),
-        },
-      ),
-    );
+    await p.evaluate(() => {
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: async () => { throw new DOMException("Denied", "NotAllowedError"); }
+      });
+    });
     await click("#record");
-    await until(() =>
-      document
-        .querySelector("#micStatus")
-        .textContent.includes("Não foi possível"),
-    );
+    await wait(600);
+    console.log("permission test",await read("#micStatus"),errors);
+    assert.match(await read("#micStatus"), /Denied/);
+    assert(await p.evaluate(()=>!stream && !document.querySelector("#record").disabled));
     assert.deepEqual(errors, []);
     console.log("denial OK");
   } finally {
@@ -215,4 +208,5 @@ server.listen(0, "127.0.0.1", async () => {
     }
   server.close();
 });
+
 
