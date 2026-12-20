@@ -49,6 +49,13 @@ async function test(engine) {
       errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     p.setDefaultTimeout(6500);
+    async function until(check) {
+      for (let i = 0; i < 100; i++) {
+        if (await p.evaluate(check)) return;
+        await p.waitForTimeout(100);
+      }
+      throw new Error(String(check));
+    }
     const click = (s) => p.locator(s).click(),
       read = (s) => p.locator(s).textContent(),
       nav = (id) => click("nav [data-go=" + id + "]"),
@@ -58,7 +65,7 @@ async function test(engine) {
         "http://127.0.0.1:" + server.address().port + "/J206-Lab-PWA/",
     );
     console.log(engine.name(), browser.version(), await p.title());
-    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    await until(() => navigator.serviceWorker.controller);
     offline = true;
     if (process.argv[2]) await context.setOffline(true);
     await p.reload();
@@ -87,9 +94,7 @@ async function test(engine) {
     console.log("offline, layout, timer OK");
     await click(".tile[data-go=audio]");
     await p.locator("#file").setInputFiles(".qa/test.wav");
-    await p.waitForFunction(
-      () => document.querySelector("#music").readyState > 0,
-    );
+    await until(() => document.querySelector("#music").readyState > 0);
     await p.evaluate(() => document.querySelector("#music").play());
     await wait(250);
     assert(
@@ -113,7 +118,7 @@ async function test(engine) {
     await click(".tile:not(#latencyLink)[data-go=tests]");
     for (const x of ["left", "right", "both", "80", "1000", "6000"]) {
       await click(isNaN(x) ? "[data-tone=" + x + "]" : '[data-hz="' + x + '"]');
-      await p.waitForFunction(() => oscNodes.length > 0);
+      await until(() => oscNodes.length > 0);
       assert.equal(
         await p.evaluate(() => oscNodes.at(-1).frequency.value),
         Number(x) || 440,
@@ -131,34 +136,31 @@ async function test(engine) {
       }).observe(document.querySelector("#flash"), { attributes: true });
     });
     await click("#latency");
-    await p.waitForFunction(() => !document.querySelector("#latency").disabled);
+    await until(() => !document.querySelector("#latency").disabled);
     assert.equal(await p.evaluate(() => pulses), 5);
     console.log("tones, pulses OK");
     await nav("home");
     await click(".tile[data-go=mic]");
-    if (!chrome) await p.evaluate(() => {
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        configurable: true,
-        value: async () => {
-          const dest = ctx.createMediaStreamDestination();
-          const oscillator = ctx.createOscillator();
-          oscillator.connect(dest);
-          oscillator.start();
-          oscillator.stop(ctx.currentTime + 2);
-          return dest.stream;
-        }
+    if (!chrome)
+      await p.evaluate(() => {
+        Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+          configurable: true,
+          value: async () => {
+            const dest = ctx.createMediaStreamDestination();
+            const oscillator = ctx.createOscillator();
+            oscillator.connect(dest);
+            oscillator.start();
+            oscillator.stop(ctx.currentTime + 2);
+            return dest.stream;
+          },
+        });
       });
-    });
-    if (await p.evaluate(()=>!!window.MediaRecorder)) {
+    if (await p.evaluate(() => !!window.MediaRecorder)) {
       await click("#record");
-      await p.waitForFunction(
-        () => !document.querySelector("#stopRecord").disabled,
-      );
+      await until(() => !document.querySelector("#stopRecord").disabled);
       await wait(1500);
       await click("#stopRecord");
-      await p.waitForFunction(
-        () => !document.querySelector("#clarity").disabled,
-      );
+      await until(() => !document.querySelector("#clarity").disabled);
       await click("#clarity");
       assert.equal(await p.evaluate(() => clarityFilter.gain.value), 4);
       await p.evaluate(() => document.querySelector("#recorded").play());
@@ -191,7 +193,7 @@ async function test(engine) {
       ),
     );
     await click("#record");
-    await p.waitForFunction(() =>
+    await until(() =>
       document
         .querySelector("#micStatus")
         .textContent.includes("Não foi possível"),
