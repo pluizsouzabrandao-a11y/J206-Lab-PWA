@@ -2,7 +2,9 @@ const { chromium, webkit } = require("playwright"),
   http = require("http"),
   fs = require("fs"),
   assert = require("node:assert/strict");
+let offline = false;
 const server = http.createServer((req, res) => {
+  if (offline) return req.socket.destroy();
   const f = req.url.split("/").pop() || "index.html";
   if (
     !/^(index.html|app.js|sw.js|style.css|manifest.webmanifest|icon-(192|512).png)$/.test(
@@ -57,9 +59,11 @@ async function test(engine) {
     );
     console.log(engine.name(), browser.version(), await p.title());
     await p.waitForFunction(() => navigator.serviceWorker.controller);
-    await context.setOffline(true);
+    offline = true;
+    if (process.argv[2]) await context.setOffline(true);
     await p.reload();
-    await context.setOffline(false);
+    offline = false;
+    if (process.argv[2]) await context.setOffline(false);
     for (const page of ["home", "audio", "tests", "mic", "settings", "home"]) {
       await nav(page);
       assert.equal(await p.locator(".page.active").getAttribute("id"), page);
@@ -132,7 +136,20 @@ async function test(engine) {
     console.log("tones, pulses OK");
     await nav("home");
     await click(".tile[data-go=mic]");
-    if (chrome) {
+    if (!chrome) await p.evaluate(() => {
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: async () => {
+          const dest = ctx.createMediaStreamDestination();
+          const oscillator = ctx.createOscillator();
+          oscillator.connect(dest);
+          oscillator.start();
+          oscillator.stop(ctx.currentTime + 2);
+          return dest.stream;
+        }
+      });
+    });
+    if (await p.evaluate(()=>!!window.MediaRecorder)) {
       await click("#record");
       await p.waitForFunction(
         () => !document.querySelector("#stopRecord").disabled,
